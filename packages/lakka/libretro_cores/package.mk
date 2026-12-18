@@ -128,6 +128,7 @@ LIBRETRO_CORES="\
                 panda3ds \
                 parallel_dc \
                 parallel_n64 \
+                pcee2 \
                 pcsx_rearmed \
                 pd777 \
                 picodrive \
