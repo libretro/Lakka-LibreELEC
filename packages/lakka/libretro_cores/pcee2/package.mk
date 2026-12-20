@@ -1,6 +1,6 @@
 PKG_NAME="pcee2"
 PKG_VERSION="d12ff5bd3e214909924ea3356815a7b24c5428b4"
-PKG_ARCH="x86_64"
+PKG_ARCH="x86_64 aarch64"
 PKG_LICENSE="GPLv3"
 PKG_SITE="https://github.com/WizzardSK/pcee2-libretro"
 PKG_URL="${PKG_SITE}.git"
@@ -43,11 +43,8 @@ fi
 
 makeinstall_target() {
   mkdir -p "${INSTALL}/usr/lib/libretro"
-  cp "${PKG_BUILD}/.${TARGET_NAME}/bin/pcee2_libretro.so" "${INSTALL}/usr/lib/libretro/pcee2_libretro.so"
-
-  if [ -f "${PKG_BUILD}/pcee2-libretro/pcee2_libretro.info" ]; then
-    mkdir -p "${INSTALL}/usr/share/libretro/info"
-    cp "${PKG_BUILD}/pcee2-libretro/pcee2_libretro.info" \
-      "${INSTALL}/usr/share/libretro/info/pcee2_libretro.info"
-  fi
+    cp -v "${PKG_BUILD}/.${TARGET_NAME}/bin/pcee2_libretro.so" "${INSTALL}/usr/lib/libretro/pcee2_libretro.so"
+    if [ -f "${PKG_BUILD}/pcee2-libretro/pcee2_libretro.info" ]; then
+      cp -v "${PKG_BUILD}/pcee2-libretro/pcee2_libretro.info" "${INSTALL}/usr/lib/libretro/pcee2_libretro.info"
+    fi
 }
