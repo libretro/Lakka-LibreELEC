@@ -1,0 +1,56 @@
+From 9b94a1f211f9535008a32dc5991b9f7b52644d98 Mon Sep 17 00:00:00 2001
+From: Shigeaki Asai <y-asai.0816@docomonet.jp>
+Date: Thu, 24 Dec 2026 21:51:42 +0900
+Subject: [PATCH] libretro: Only enable supported custom border color features
+
+CreateVulkanDevice() requested both customBorderColors and
+customBorderColorWithoutFormat without checking what the GPU supports.
+On drivers that don't support customBorderColorWithoutFormat (e.g. v3dv
+on Raspberry Pi 5), vkCreateDevice() failed with
+VK_ERROR_FEATURE_NOT_PRESENT and the core could not start.
+
+Query the features with enable_supported_features(), like the other
+extensions. Instance::CreateDevice() already turns custom border colors
+off unless both features are supported.
+
+I used Claude to help investigate and fix this.
+---
+ src/citra_libretro/libretro_vk.cpp | 15 ++++++---------
+ 1 file changed, 6 insertions(+), 9 deletions(-)
+
+diff --git a/src/citra_libretro/libretro_vk.cpp b/src/citra_libretro/libretro_vk.cpp
+index 4aa5b2207..4432a0510 100644
+--- a/src/citra_libretro/libretro_vk.cpp
++++ b/src/citra_libretro/libretro_vk.cpp
+@@ -201,15 +201,6 @@ bool CreateVulkanDevice(struct retro_vulkan_context* context, VkInstance instanc
+     VkPhysicalDeviceFeatures2 enabled_features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
+     enabled_features.features = merged_features;
+ 
+-    VkPhysicalDeviceCustomBorderColorFeaturesEXT custom_border_color_features{
+-        VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_FEATURES_EXT};
+-    if (has_custom_border_color) {
+-        custom_border_color_features.customBorderColors = VK_TRUE;
+-        custom_border_color_features.customBorderColorWithoutFormat = VK_TRUE;
+-        custom_border_color_features.pNext = enabled_features.pNext;
+-        enabled_features.pNext = &custom_border_color_features;
+-    }
+-
+     // Instance::CreateDevice() in src/video_core/renderer_vulkan/vk_instance.cpp uses these
+     // features when the GPU supports them, except on drivers it blacklists
+     PFN_vkGetPhysicalDeviceFeatures2 vkGetPhysicalDeviceFeatures2 =
+@@ -223,6 +214,12 @@ bool CreateVulkanDevice(struct retro_vulkan_context* context, VkInstance instanc
+         enabled_features.pNext = &extension_features;
+     };
+ 
++    VkPhysicalDeviceCustomBorderColorFeaturesEXT custom_border_color_features{
++        VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_CUSTOM_BORDER_COLOR_FEATURES_EXT};
++    if (has_custom_border_color) {
++        enable_supported_features(custom_border_color_features);
++    }
++
+     VkPhysicalDeviceIndexTypeUint8FeaturesEXT index_type_uint8_features{
+         VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_INDEX_TYPE_UINT8_FEATURES_EXT};
+     if (has_index_type_uint8) {
+-- 
+2.43.0
+

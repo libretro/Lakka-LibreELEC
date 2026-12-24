@@ -1,5 +1,5 @@
 PKG_NAME="azahar"
-PKG_VERSION="ccb1e6274eb4db65f76496d6c4c21b2707eaa4b2"
+PKG_VERSION="b354888d38e94d3d0df487ffa8be5759b1741ff4"
 PKG_ARCH="x86_64 aarch64"
 PKG_LICENSE="GPL-2.0"
 PKG_SITE="https://github.com/azahar-emu/azahar"
