@@ -25,7 +25,6 @@ PKG_CMAKE_OPTS_TARGET="\
   -DWAYLAND_API=OFF \
   -DPACKAGE_MODE=ON"
 
-
 if [ "${OPENGL_SUPPORT}" = "yes" ]; then
   PKG_DEPENDS_TARGET+=" ${OPENGL}"
   PKG_CMAKE_OPTS_TARGET+=" -DUSE_OPENGL=ON"
@@ -39,6 +38,10 @@ fi
 if [ "${VULKAN_SUPPORT}" = "yes" ]; then
   PKG_DEPENDS_TARGET+=" ${VULKAN}"
   PKG_CMAKE_OPTS_TARGET+=" -DUSE_VULKAN=ON"
+fi
+
+if [ "${DEVICE:0:4}" = "RPi5" ]; then
+  PKG_CMAKE_OPTS_TARGET+=" -DHOST_PAGE_SIZE=16384"
 fi
 
 makeinstall_target() {
