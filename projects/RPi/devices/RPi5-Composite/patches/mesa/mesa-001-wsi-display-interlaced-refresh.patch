@@ -1,0 +1,23 @@
+--- a/src/vulkan/wsi/wsi_common_display.c
++++ b/src/vulkan/wsi/wsi_common_display.c
+@@ -510,9 +510,17 @@
+ static double
+ wsi_display_mode_refresh(struct wsi_display_mode *wsi)
+ {
+-   return (double) wsi->clock * 1000.0 / ((double) wsi->htotal *
+-                                          (double) wsi->vtotal *
+-                                          (double) MAX2(wsi->vscan, 1));
++   double refresh = (double) wsi->clock * 1000.0 / ((double) wsi->htotal *
++                                                    (double) wsi->vtotal *
++                                                    (double) MAX2(wsi->vscan, 1));
++
++   /* Match drm_mode_vrefresh(): interlaced modes refresh per field */
++   if (wsi->flags & DRM_MODE_FLAG_INTERLACE)
++      refresh *= 2.0;
++   if (wsi->flags & DRM_MODE_FLAG_DBLSCAN)
++      refresh /= 2.0;
++
++   return refresh;
+ }
+ 
+ static uint64_t wsi_rel_to_abs_time(uint64_t rel_time)
