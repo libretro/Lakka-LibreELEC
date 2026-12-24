@@ -323,7 +323,7 @@ makeinstall_target() {
     # Force this resolution for RPi5 to start in the right one
     if [ "${DEVICE:0:4}" = "RPi5" ]; then
       sed -i ${ra_config} -e 's|^video_fullscreen_x = .*|video_fullscreen_x = "721"|'
-      sed -i ${ra_config} -e 's|^video_fullscreen_y = .*|video_fullscreen_y = 480""|'
+      sed -i ${ra_config} -e 's|^video_fullscreen_y = .*|video_fullscreen_y = "480"|'
     fi
     # disable threaded video on RPi4 and RPi5
     if [ "${DEVICE:0:4}" = "RPi4" -o "${DEVICE:0:4}" = "RPi5" ]; then
