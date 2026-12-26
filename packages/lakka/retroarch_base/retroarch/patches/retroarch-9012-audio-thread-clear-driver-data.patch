@@ -1,0 +1,34 @@
+diff --git a/audio/audio_thread_wrapper.c b/audio/audio_thread_wrapper.c
+index c6303142f7..d64f918d12 100644
+--- a/audio/audio_thread_wrapper.c
++++ b/audio/audio_thread_wrapper.c
+@@ -200,7 +200,17 @@ static void audio_thread_loop(void *data)
+    }
+ 
+    audio_driver_pipeline_consumer_exit();
+-   thr->driver->free(thr->driver_data);
++   {
++      /* After a failed write this thread leaves on its own while the
++       * frontend keeps calling the forwarders, which skip a NULL
++       * driver_data. Clear it before freeing the driver. */
++      void *driver_data;
++      slock_lock(thr->lock);
++      driver_data      = thr->driver_data;
++      thr->driver_data = NULL;
++      slock_unlock(thr->lock);
++      thr->driver->free(driver_data);
++   }
+ }
+ 
+ /**
+@@ -485,8 +495,8 @@ static ssize_t audio_thread_write(void *data, const void *s, size_t len)
+ {
+    ssize_t _len;
+    audio_thread_t *thr = (audio_thread_t*)data;
+-   if (!thr)
+-      return 0;
++   if (!thr || !thr->driver_data)
++      return -1;
+    _len = thr->driver->write(thr->driver_data, s, len);
+    if (_len < 0)
+    {
