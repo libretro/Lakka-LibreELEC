@@ -2,16 +2,17 @@
 # Copyright (C) 2026-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="armsx2"
-PKG_VERSION="2.9.3"
-PKG_SHA256="6eeddb071129e76b96cb3bbf7fa7ca369ff4316dad4298b376acb00f53b6557a"
+PKG_VERSION="68122704675408cfb032120f91aada0998003a91"
 PKG_ARCH="aarch64"
 PKG_LICENSE="GPL-3.0"
-PKG_SITE="https://armsx2.net/"
-PKG_URL="https://github.com/ARMSX2/ARMSX2/archive/refs/tags/${PKG_VERSION}.tar.gz"
-PKG_DEPENDS_TARGET="toolchain zlib libpng libjpeg-turbo zstd lz4 libwebp plutovg freetype plutosvg \
+PKG_SITE="https://github.com/ARMSX2/ARMSX2"
+PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
+PKG_DEPENDS_TARGET="toolchain llvm:host zlib libpng libjpeg-turbo zstd lz4 libwebp plutovg freetype plutosvg \
                     shaderc libpcap SDL3 curl fontconfig dbus systemd"
 PKG_LONGDESC="ARMSX2 is a free and open-source PlayStation 2 (PS2) emulator based on PCSX2."
 PKG_TOOLCHAIN="cmake"
+PKG_LR_UPDATE_TAG="yes"
+PKG_LR_UPDATE_TAG_MASK="[0-9]*.[0-9]*"
 
 # pcsx2_patches revision bundled as resources/patches.zip
 PCSX2_PATCHES_VERSION="c3791a265370fc6b596f1215f1b89ec9a77198de"
@@ -27,8 +28,6 @@ PKG_CMAKE_OPTS_TARGET="-DENABLE_QT_UI=OFF \
                        -DX11_API=OFF \
                        -DWAYLAND_API=OFF \
                        -DDISABLE_ADVANCE_SIMD=TRUE \
-                       -DHOST_PAGE_SIZE=4096 \
-                       -DHOST_CACHE_LINE_SIZE=64 \
                        -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON \
                        -DCMAKE_C_COMPILER_TARGET=aarch64-libreelec-linux-gnu \
                        -DCMAKE_CXX_COMPILER_TARGET=aarch64-libreelec-linux-gnu \
@@ -49,10 +48,6 @@ fi
 if [ "${VULKAN_SUPPORT}" = "yes" ]; then
   PKG_DEPENDS_TARGET+=" ${VULKAN}"
   PKG_CMAKE_OPTS_TARGET+=" -DUSE_VULKAN=ON"
-fi
-
-if [ "${DEVICE:0:4}" = "RPi5" ]; then
-  PKG_CMAKE_OPTS_TARGET="${PKG_CMAKE_OPTS_TARGET/-DHOST_PAGE_SIZE=4096/-DHOST_PAGE_SIZE=16384}"
 fi
 
 pre_configure_target() {
