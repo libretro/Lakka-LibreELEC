@@ -7,7 +7,7 @@ PKG_ARCH="aarch64"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/ARMSX2/ARMSX2"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
-PKG_DEPENDS_TARGET="toolchain zlib libpng libjpeg-turbo zstd lz4 libwebp plutovg freetype plutosvg \
+PKG_DEPENDS_TARGET="toolchain llvm:host zlib libpng libjpeg-turbo zstd lz4 libwebp plutovg freetype plutosvg \
                     shaderc libpcap SDL3 curl fontconfig dbus systemd"
 PKG_LONGDESC="ARMSX2 is a free and open-source PlayStation 2 (PS2) emulator based on PCSX2."
 PKG_TOOLCHAIN="cmake"
