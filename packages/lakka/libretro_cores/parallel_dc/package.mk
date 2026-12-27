@@ -2,7 +2,7 @@
 # Copyright (C) 2026-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="parallel_dc"
-PKG_VERSION="96270615444e9deeb36c9f0b36df2ea39ae37212"
+PKG_VERSION="fd3b373e0d562f0876911335ebab6f1cd702fb50"
 PKG_ARCH="any !i386"
 PKG_LICENSE="GPLv2"
 PKG_SITE="https://github.com/libretro/parallel-dc"
