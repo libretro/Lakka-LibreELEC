@@ -14,14 +14,21 @@ fi
 
 if [ "${DEVICE}" = "RK3326" ]; then
   if [ -f "${RELEASE_DIR}/3rdparty/bootloader/boot.ini" ]; then
-    # remove " fbcon=rotate:3" in /boot.ini when UBOOT_SYSTEM is rg351v
-    # because ANBERNIC RG351V does not need rotatation
+    # remove " fbcon=rotate:3" in /boot.ini when UBOOT_SYSTEM is rg351v or rg351mp
+    # because ANBERNIC RG351V and RG351MP do not need rotation
     [ "${UBOOT_SYSTEM}" = "rg351v" ] && EXTRA_CMDLINE="${EXTRA_CMDLINE// fbcon=rotate:3/}"
+    [ "${UBOOT_SYSTEM}" = "rg351mp" ] && EXTRA_CMDLINE="${EXTRA_CMDLINE// fbcon=rotate:3/}"
     sed -e "s|@UUID_SYSTEM@|${UUID_SYSTEM}|" \
         -e "s|@UUID_STORAGE@|${UUID_STORAGE}|" \
         -e "s|@EXTRA_CMDLINE@|${EXTRA_CMDLINE}|" \
         -e "s|@DTB_FILE@|${DTB}|" \
         -i "${RELEASE_DIR}/3rdparty/bootloader/boot.ini"
+    # RG351MP: also ship the dtb for units with the V2 panel, selectable in boot.ini
+    if [ "${UBOOT_SYSTEM}" = "rg351mp" ]; then
+      sed -e "/^load .*\/${DTB}\$/a # If the screen does not display correctly (V2 panel), use this line instead:\n# load mmc 1:1 \${dtb_loadaddr} /${DTB/.dtb/-v2.dtb}" \
+          -i "${RELEASE_DIR}/3rdparty/bootloader/boot.ini"
+      mcopy "${RELEASE_DIR}/3rdparty/bootloader/${DTB/.dtb/-v2.dtb}" :: >"${SAVE_ERROR}" 2>&1 || show_error
+    fi
     echo "image: copy boot.ini to root..."
     mcopy "${RELEASE_DIR}/3rdparty/bootloader/boot.ini" :: >"${SAVE_ERROR}" 2>&1 || show_error
   else
