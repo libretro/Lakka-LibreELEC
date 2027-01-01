@@ -143,6 +143,11 @@ class FlatpakGui:
         env: dict | None = None,
         flatpak_args: list | None = None,
         run_env: dict | None = None,
+        wayland: bool = True,
+        pulseaudio: bool = True,
+        pulseaudio_channels: int | None = None,
+        audiodevice: str | None = None,
+        displayconfig: str | None = None,
     ) -> bool:
 
         if not self.flatpak.get_commit(appid):
@@ -162,7 +167,18 @@ class FlatpakGui:
             if not ok:
                 return False
 
-        return self.flatpak.start(appid=appid, args=args, env=env, flatpak_args=flatpak_args, run_env=run_env)
+        return self.flatpak.start(
+            appid=appid,
+            args=args,
+            env=env,
+            flatpak_args=flatpak_args,
+            run_env=run_env,
+            wayland=wayland,
+            pulseaudio=pulseaudio,
+            pulseaudio_channels=pulseaudio_channels,
+            audiodevice=audiodevice,
+            displayconfig=displayconfig,
+        )
 
     def show_info(self, appid: str) -> None:
         info = self.flatpak.get_application_info(appid)

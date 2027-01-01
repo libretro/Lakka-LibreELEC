@@ -3,9 +3,9 @@
 # Copyright (C) 2019-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="nano"
-PKG_VERSION="9.0"
-PKG_SHA256="9f384374b496110a25b73ad5a5febb384783c6e3188b37063f677ac908013fde"
-PKG_LICENSE="GPL"
+PKG_VERSION="9.3"
+PKG_SHA256="a9affc52c9596ee0682bcdd4ceb3c0b235eb221d83d733dfd9b0dff45897cb0d"
+PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://www.nano-editor.org/"
 PKG_URL="https://www.nano-editor.org/dist/v${PKG_VERSION%%.*}/${PKG_NAME}-${PKG_VERSION}.tar.xz"
 PKG_DEPENDS_TARGET="toolchain ncurses"

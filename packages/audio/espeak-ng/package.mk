@@ -1,10 +1,10 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2021-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="espeak-ng"
-PKG_VERSION="fbe4b3764285c35b1f035cb8d09ad9fc19f71c30"
-PKG_SHA256="8a997899a38d55a5035b934539b497ff033a15976ce99377d708929a686ba4c3"
-PKG_LICENSE="GPL"
+PKG_VERSION="03dd840a25d89539b1145fd55e15a635a8c77bdb"
+PKG_SHA256="7272e190f37ccb147fed9dec2eba7a822d0d09dbfb52f881d3993aa816dbb226"
+PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/espeak-ng/espeak-ng"
 PKG_URL="https://github.com/espeak-ng/espeak-ng/archive/${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_HOST="cmake:host ninja:host sonic:host"
@@ -24,10 +24,6 @@ PKG_CMAKE_OPTS_TARGET="-DBUILD_SHARED_LIBS=ON \
                        -DESPEAK_COMPAT=OFF \
                        -DUSE_LIBSONIC=ON \
                        -DNativeBuild_DIR=${TOOLCHAIN}/bin"
-
-pre_configure_target() {
-  unset VALGRIND
-}
 
 post_makeinstall_target() {
   safe_remove ${INSTALL}/usr/share/vim

@@ -1,9 +1,9 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2026-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="bubblewrap"
-PKG_VERSION="0.11.1"
-PKG_SHA256="fb6ebf0264dfe9fb88777d352deeedf5aecf2e36e78da148157036b647f86e0f"
+PKG_VERSION="0.13.1"
+PKG_SHA256="b5cdc362b4bbe8906318ec68418de1fb050a8c6701534a81c0e94088ad74c22e"
 PKG_LICENSE="LGPL-2.0-or-later"
 PKG_SITE="https://github.com/containers/bubblewrap"
 PKG_URL="https://github.com/containers/bubblewrap/archive/v${PKG_VERSION}.tar.gz"

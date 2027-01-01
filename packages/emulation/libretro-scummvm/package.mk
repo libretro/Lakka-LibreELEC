@@ -1,10 +1,10 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="libretro-scummvm"
 PKG_VERSION="7310d4e9f5d11553c6c5499911bd2f9b8ff3db3b"
 PKG_SHA256="c764691df32d3670db2d5e90bb520940a0a4c4ceeed7e73b2faed50c8ab9aa13"
-PKG_LICENSE="GPLv3"
+PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/libretro/scummvm"
 PKG_URL="https://github.com/libretro/scummvm/archive/${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain faad2"
@@ -19,6 +19,7 @@ PKG_LIBVAR="SCUMMVM_LIB"
 PKG_MAKE_OPTS_TARGET="all"
 
 pre_make_target() {
+  MAKEFLAGS+=" GIT_TAG= GIT_HASH=${PKG_VERSION:0:7}"
   CXXFLAGS+=" -DHAVE_POSIX_MEMALIGN=1"
 
   # use the system faad2

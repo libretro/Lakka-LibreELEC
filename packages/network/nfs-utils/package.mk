@@ -2,8 +2,8 @@
 # Copyright (C) 2024-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="nfs-utils"
-PKG_VERSION="2.9.1"
-PKG_SHA256="302846343bf509f8f884c23bdbd0fe853b7f7cbb6572060a9082279d13b21a2c"
+PKG_VERSION="3.1.1"
+PKG_SHA256="7dbc05eb8b32828b322872b759a62cb3979cb4118f344dd8616813d1390e84e0"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="http://www.linux-nfs.org/"
 PKG_URL="https://www.kernel.org/pub/linux/utils/nfs-utils/${PKG_VERSION}/nfs-utils-${PKG_VERSION}.tar.xz"
@@ -20,6 +20,10 @@ PKG_CONFIGURE_OPTS_TARGET="--disable-gss \
 pre_configure_target() {
   cd ${PKG_BUILD}
   rm -rf .${TARGET_NAME}
+}
+
+post_configure_target() {
+  libtool_remove_rpath libtool
 }
 
 makeinstall_target() {

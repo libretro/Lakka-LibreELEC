@@ -1,9 +1,9 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2022-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="nvidia-vaapi-driver"
-PKG_VERSION="0.0.16"
-PKG_SHA256="799244cab5ace62b6354e429bd56faa83045470c438fbea13690b4d06754eb8b"
+PKG_VERSION="0.0.18"
+PKG_SHA256="7459205cd1719a5865ab9c8969723c27e9863add5e7229e8e56c5f8816017b2a"
 PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/elFarto/nvidia-vaapi-driver"
 PKG_URL="https://github.com/elFarto/nvidia-vaapi-driver/archive/v${PKG_VERSION}.tar.gz"

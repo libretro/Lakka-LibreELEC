@@ -3,9 +3,9 @@
 # Copyright (C) 2017-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="LibreELEC-settings"
-PKG_VERSION="f9cae4a69255e0294f11af23ef6694b83974c1ac"
-PKG_SHA256="6cb59af4221cf46918850d8833f2d9028e133c9050751825ad2bee2e3d2e101c"
-PKG_LICENSE="GPL"
+PKG_VERSION="43b834fa64cb4901c86c96275b417e728d34dda7"
+PKG_SHA256="fc2ffea6e4fefcfb543b6babe1e21bed7c0cf2c30b495f8434dd07a0e2c3d1ce"
+PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://libreelec.tv"
 PKG_URL="https://github.com/LibreELEC/service.libreelec.settings/archive/${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain Python3 connman dbussy"

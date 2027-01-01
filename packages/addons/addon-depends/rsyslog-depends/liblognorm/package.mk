@@ -1,10 +1,10 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="liblognorm"
-PKG_VERSION="2.0.9"
-PKG_SHA256="5ba04e808f6530592b699e0994fd00fab84c1e323885d9be6dc91f4919f57801"
-PKG_LICENSE="GPL"
+PKG_VERSION="2.1.1"
+PKG_SHA256="295035a53e9420d0413d9e4025344140d577d12bb64a306f6b3714370501c4e8"
+PKG_LICENSE="LGPL-2.1-or-later"
 PKG_SITE="https://www.liblognorm.com"
 PKG_URL="https://github.com/rsyslog/liblognorm/archive/v${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain libestr libfastjson"

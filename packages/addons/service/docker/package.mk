@@ -2,9 +2,9 @@
 # Copyright (C) 2017-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="docker"
-PKG_REV="1"
+PKG_REV="22"
 PKG_ARCH="any"
-PKG_LICENSE="ASL"
+PKG_LICENSE="Apache-2.0"
 PKG_SITE="http://www.docker.com/"
 PKG_DEPENDS_TARGET="cli containerd ctop docker-compose moby runc tini"
 PKG_SECTION="service/system"
@@ -14,6 +14,7 @@ PKG_TOOLCHAIN="manual"
 
 PKG_IS_ADDON="yes"
 PKG_ADDON_NAME="Docker"
+PKG_ADDON_ICON_SIZE="350"
 PKG_ADDON_TYPE="xbmc.service"
 
 addon() {

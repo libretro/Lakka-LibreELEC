@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2021-present Frank Hartung (supervisedthinking (@) gmail.com)
 # Copyright (C) 2021-present Team LibreELEC (https://libreelec.tv)
 
@@ -8,9 +8,9 @@ PKG_NAME="spirv-headers"
 # When updating glslang pkg_version please update to the known_good spirv-headers pkg_version.
 # When updating spirv-llvm-translator pkg_version validate the minimum githash from
 # https://github.com/KhronosGroup/SPIRV-LLVM-Translator/blob/main/spirv-headers-tag.conf
-PKG_VERSION="1a22b167081842915a1c78a0b5b5a353a23284aa"
-PKG_SHA256="25ffb47c375650264547b3a5c42a0ad5b03378a5a7c10efcd3ae99ba9fe75cb7"
-PKG_LICENSE="Apache-2.0"
+PKG_VERSION="cb42dec3830d3ac67fa449ecdc0c0f73d5e74498"
+PKG_SHA256="117010e525fe36b1ce006e0e58a6e0a3b415aabc9179d912b92737f41f3f994f"
+PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/KhronosGroup/SPIRV-headers"
 PKG_URL="https://github.com/KhronosGroup/SPIRV-headers/archive/${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_HOST=""

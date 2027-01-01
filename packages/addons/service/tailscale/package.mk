@@ -1,9 +1,9 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2026-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="tailscale"
-PKG_VERSION="1.96.4"
-PKG_REV="0"
+PKG_VERSION="1.104.5"
+PKG_REV="13"
 PKG_ARCH="any"
 PKG_LICENSE="BSD-3-Clause"
 PKG_SITE="https://tailscale.com"
@@ -15,20 +15,21 @@ PKG_TOOLCHAIN="manual"
 
 PKG_IS_ADDON="yes"
 PKG_ADDON_NAME="Tailscale"
+PKG_ADDON_ICON_SIZE="170"
 PKG_ADDON_TYPE="xbmc.service"
 
 case "${ARCH}" in
-  x86_64)
+  "x86_64")
+    PKG_SHA256="720cbbccbfc03d8b55df72afc19e5a72e31b0f65934700aa6fa38074d4ad7bf7"
     TAILSCALE_ARCH="amd64"
-    PKG_SHA256="a1cba18826b1f91cb25ef7f5b8259b5258339b42db7867af9269e21829ea78cc"
     ;;
-  arm)
+  "arm")
+    PKG_SHA256="39e2bdf0042f38bf49beec357375c11c711f9c60f8e7242f385b5616c63dcd6e"
     TAILSCALE_ARCH="arm"
-    PKG_SHA256="6c8731f096147aaf9e187b39f892692fb2bd56dc2eb1fb8fd06982164f339869"
     ;;
-  aarch64)
+  "aarch64")
+    PKG_SHA256="e900b0e6e25023a1e504b2c237ce2a32ea0535e006f8c1a1097a490886493b6c"
     TAILSCALE_ARCH="arm64"
-    PKG_SHA256="a27249bc70d7b37a68f8be7f5c4507ea5f354e592dce43cb5d4f3e742b313c3c"
     ;;
 esac
 

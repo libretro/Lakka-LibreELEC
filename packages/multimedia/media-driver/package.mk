@@ -1,9 +1,9 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2019-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="media-driver"
-PKG_VERSION="26.2.0"
-PKG_SHA256="32f984333d0804ec8f784f25cf443499ee86074a7da7791483d9a9afbfa97c74"
+PKG_VERSION="26.4.1"
+PKG_SHA256="9ff79e04075fa52ad9d5bc66154f508892241a61f85192d0846de9f55b9f2ef2"
 PKG_ARCH="x86_64"
 PKG_LICENSE="MIT"
 PKG_SITE="https://01.org/linuxmedia"

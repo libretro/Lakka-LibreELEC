@@ -3,14 +3,19 @@
 # Copyright (C) 2018-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="mesa"
-PKG_VERSION="26.1.0"
-PKG_SHA256="a5095e6dc2986c78f0cef4c5555dc803e93b6bfe5670e991f9e8bd49395bae19"
-PKG_LICENSE="OSS"
+PKG_VERSION="26.3.0"
+PKG_SHA256="91d729aa68bb89e4ec857841300bbe922bcb3e52b1f97566ca83930d3b28343a"
+PKG_LICENSE="MIT"
 PKG_SITE="http://www.mesa3d.org/"
 PKG_URL="https://mesa.freedesktop.org/archive/mesa-${PKG_VERSION}.tar.xz"
-PKG_DEPENDS_HOST="toolchain:host expat:host libclc:host libdrm:host Mako:host pyyaml:host spirv-tools:host"
+PKG_DEPENDS_HOST="toolchain:host expat:host libclc:host libdrm:host llvm:host Mako:host pyyaml:host spirv-tools:host"
 PKG_DEPENDS_TARGET="toolchain expat libdrm Mako:host pyyaml:host"
 PKG_LONGDESC="Mesa is a 3-D graphics library with an API."
+
+# the prebuilt mesa:host tools published by mesa-reusable
+PKG_REUSABLE_VERSION="${OS_VERSION}-${PKG_VERSION}"
+PKG_REUSABLE_SOURCE_NAME="mesa-reusable-${PKG_REUSABLE_VERSION}-${MACHINE_HARDWARE_NAME}.tar"
+PKG_REUSABLE_URL="https://github.com/LibreELEC/mesa-reusable/releases/download/${PKG_REUSABLE_VERSION}/${PKG_REUSABLE_SOURCE_NAME}"
 
 get_graphicdrivers
 
@@ -18,11 +23,20 @@ if [ "${DEVICE}" = "Dragonboard" ]; then
   PKG_DEPENDS_TARGET+=" libarchive libxml2 lua54"
 fi
 
+# workaround: on 32-bit arm gcc emits a VFP literal pool load that is more than
+# the 1020 byte vldr range away from its pool in the panfrost midgard compiler:
+# {standard input}: Error: co-processor offset out of range
+# dropping SLP vectorisation removes the 64-bit vector constants that overflow
+# the pool. seen with gcc 16.2.0 and mesa 26.2.2 on RK3288.
+if [ "${ARCH}" = "arm" ]; then
+  TARGET_CFLAGS+=" -fno-tree-slp-vectorize"
+fi
+
 PKG_MESON_OPTS_HOST="-Dglvnd=disabled \
                      -Dgallium-drivers= \
                      -Dplatforms= \
                      -Dglx=disabled \
-                     -Dvulkan-drivers= \
+                     -Dvulkan-drivers=imagination \
                      -Dshared-llvm=disabled \
                      -Dtools=panfrost \
                      -Dvideo-codecs= \
@@ -31,7 +45,8 @@ PKG_MESON_OPTS_HOST="-Dglvnd=disabled \
                      -Dmesa-clc=enabled \
                      -Dinstall-mesa-clc=true \
                      -Dprecomp-compiler=enabled \
-                     -Dinstall-precomp-compiler=true"
+                     -Dinstall-precomp-compiler=true \
+                     -Dimagination-srv=false"
 
 PKG_MESON_OPTS_TARGET="-Dgallium-drivers=${GALLIUM_DRIVERS// /,} \
                        -Dgallium-extra-hud=false \
@@ -85,8 +100,16 @@ else
   PKG_MESON_OPTS_TARGET+=" -Ddraw-use-llvm=false"
 fi
 
-if listcontains "${GRAPHIC_DRIVERS}" "(iris|panfrost)"; then
-  if [ "${USE_REUSABLE}" = "yes" ]; then
+if listcontains "${GRAPHIC_DRIVERS}" "imagination"; then
+  PKG_DEPENDS_TARGET+=" spirv-tools"
+  PKG_MESON_OPTS_TARGET+=" -Dimagination-srv=true"
+fi
+
+if listcontains "${GRAPHIC_DRIVERS}" "(imagination|iris|panfrost)"; then
+  # preferred falls back to building mesa:host when no reusable archive is available
+  if [ "${USE_REUSABLE}" = "yes" ] ||
+     { [ "${USE_REUSABLE}" = "preferred" ] &&
+       [ -n "$(get_reusable_sha256 mesa-reusable ${PKG_REUSABLE_SOURCE_NAME} ${PKG_REUSABLE_URL})" ]; }; then
     PKG_DEPENDS_TARGET+=" mesa-reusable"
   else
     PKG_DEPENDS_TARGET+=" mesa:host"
@@ -114,7 +137,7 @@ fi
 if [ "${VAAPI_SUPPORT}" = "yes" ] && listcontains "${GRAPHIC_DRIVERS}" "(r600|radeonsi)"; then
   PKG_DEPENDS_TARGET+=" libva"
   PKG_MESON_OPTS_TARGET+=" -Dgallium-va=enabled \
-                           -Dvideo-codecs=vc1dec,h264dec,h264enc,h265dec,h265enc,av1dec,av1enc,vp9dec"
+                           -Dvideo-codecs=mpeg12dec,vc1dec,h264dec,h264enc,h265dec,h265enc,av1dec,av1enc,vp9dec"
 else
   PKG_MESON_OPTS_TARGET+=" -Dgallium-va=disabled"
 fi
@@ -140,14 +163,21 @@ if [ "${ARCH}" = "i386" ]; then
   TARGET_SUBARCH="x86"
 fi
 
-post_makeinstall_target() {
-  if [ "${PROJECT}" = "L4T" ]; then
-    safe_remove ${INSTALL}/usr/lib/libgbm.so.1
+pre_configure_host() {
+  local msg="mesa-reusable ${PKG_REUSABLE_VERSION} is not available for ${MACHINE_HARDWARE_NAME}"
+
+  # say why mesa:host is being built when a reusable archive was preferred
+  if [ "${USE_REUSABLE}" = "preferred" ] &&
+     [ -z "$(get_reusable_sha256 mesa-reusable ${PKG_REUSABLE_SOURCE_NAME} ${PKG_REUSABLE_URL})" ]; then
+    build_msg "CLR_WARNING" "WARNING" "${msg}, building mesa:host"
   fi
 }
 
 makeinstall_host() {
-  host_files="src/compiler/clc/mesa_clc src/compiler/spirv/vtn_bindgen2 src/panfrost/clc/panfrost_compile"
+  host_files="src/compiler/clc/mesa_clc \
+              src/compiler/spirv/vtn_bindgen2 \
+              src/imagination/pco/uscgen/pco_clc \
+              src/panfrost/clc/panfrost_compile"
 
   if listcontains "${BUILD_REUSABLE}" "(all|mesa:host)"; then
     # Build the reusable mesa:host for both local and to be added to a GitHub release
@@ -155,8 +185,7 @@ makeinstall_host() {
     upx --lzma ${host_files}
 
     REUSABLE_SOURCES="${SOURCES}/mesa-reusable"
-    MESA_HOST="mesa-reusable-${OS_VERSION}-${PKG_VERSION}"
-    REUSABLE_SOURCE_NAME=${MESA_HOST}-${MACHINE_HARDWARE_NAME}.tar
+    REUSABLE_SOURCE_NAME="${PKG_REUSABLE_SOURCE_NAME}"
 
     mkdir -p "${TARGET_IMG}"
 
@@ -174,4 +203,10 @@ makeinstall_host() {
 
   mkdir -p "${TOOLCHAIN}/bin"
     cp -a ${host_files} "${TOOLCHAIN}/bin"
+}
+
+post_makeinstall_target() {
+  if [ "${PROJECT}" = "L4T" ]; then
+    safe_remove ${INSTALL}/usr/lib/libgbm.so.1
+  fi
 }

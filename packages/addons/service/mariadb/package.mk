@@ -1,11 +1,11 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2018-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="mariadb"
-PKG_VERSION="12.3.1"
-PKG_REV="0"
-PKG_SHA256="2da62b57da70975d0865d4a1ae4ae4cf422e1b7dcc709eba855cf14f5104617e"
-PKG_LICENSE="GPL2"
+PKG_VERSION="12.3.3"
+PKG_REV="3"
+PKG_SHA256="e99d739fd4a55f9a11dea7bd2287a262673e287550af3071c8469dd2bec0c163"
+PKG_LICENSE="GPL-2.0-only"
 PKG_SITE="https://mariadb.org"
 PKG_URL="https://archive.mariadb.org/${PKG_NAME}-${PKG_VERSION}/source/${PKG_NAME}-${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_HOST="toolchain:host ncurses:host openssl:host"
@@ -17,6 +17,8 @@ PKG_BUILD_FLAGS="-gold -sysroot"
 PKG_IS_ADDON="yes"
 PKG_SECTION="service"
 PKG_ADDON_NAME="MariaDB SQL database server"
+PKG_ADDON_ICON_NAME="MariaDB"
+PKG_ADDON_ICON_SIZE="300"
 PKG_ADDON_TYPE="xbmc.service"
 
 configure_package() {
@@ -54,6 +56,7 @@ configure_package() {
     -DWITH_EMBEDDED_SERVER=OFF \
     -DWITHOUT_SERVER=OFF \
     -DPLUGIN_AUTH_SOCKET=STATIC \
+    -DPLUGIN_DUCKDB=NO \
     -DPLUGIN_OQGRAPH=NO \
     -DPLUGIN_S3=NO \
     -DDISABLE_SHARED=NO \

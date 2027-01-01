@@ -3,9 +3,9 @@
 # Copyright (C) 2019-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="libopenmpt"
-PKG_VERSION="0.8.6"
-PKG_SHA256="caa2fa959e389f4374d9e2df3af5c633452c12dd80442cba2e89cb7ff2b93c5b"
-PKG_LICENSE="BSD"
+PKG_VERSION="0.8.10"
+PKG_SHA256="976d259288c40cd285771f77d09eff3d02514511d5677ecfcfb53be5013317e2"
+PKG_LICENSE="BSD-3-Clause"
 PKG_SITE="https://lib.openmpt.org/libopenmpt/"
 PKG_URL="https://lib.openmpt.org/files/libopenmpt/src/${PKG_NAME}-${PKG_VERSION}+release.autotools.tar.gz"
 PKG_DEPENDS_TARGET="toolchain libogg libvorbis zlib"

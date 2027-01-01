@@ -3,11 +3,11 @@
 # Copyright (C) 2019-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="xkeyboard-config"
-PKG_VERSION="2.47"
-PKG_SHA256="e59984416a72d58b46a52bfec1b1361aa7d84354628227ee2783626c7a6db6b6"
-PKG_LICENSE="MIT"
+PKG_VERSION="2.49"
+PKG_SHA256="78daee6a3c4be18b777f2a8d657dcaf7e5d2243e1936ee5a4fd03bacd477cfa4"
+PKG_LICENSE="MIT AND HPND AND HPND-sell-variant"
 PKG_SITE="https://www.X.org"
-PKG_URL="https://www.x.org/releases/individual/data/${PKG_NAME}/${PKG_NAME}-${PKG_VERSION}.tar.xz"
+PKG_URL="https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/archive/${PKG_NAME}-${PKG_VERSION}/${PKG_NAME}-${PKG_VERSION}.tar.bz2"
 PKG_DEPENDS_TARGET="toolchain util-macros"
 PKG_LONGDESC="X keyboard extension data files."
 

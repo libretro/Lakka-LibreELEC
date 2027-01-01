@@ -3,9 +3,9 @@
 # Copyright (C) 2018-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="gcc"
-PKG_VERSION="16.1.0"
-PKG_SHA256="50efb4d94c3397aff3b0d61a5abd748b4dd31d9d3f2ab7be05b171d36a510f79"
-PKG_LICENSE="GPL-2.0-or-later"
+PKG_VERSION="16.2.0"
+PKG_SHA256="e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
+PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://gcc.gnu.org/"
 PKG_URL="https://ftpmirror.gnu.org/gnu/gcc/${PKG_NAME}-${PKG_VERSION}/${PKG_NAME}-${PKG_VERSION}.tar.xz"
 PKG_DEPENDS_BOOTSTRAP="ccache:host autoconf:host binutils:host gmp:host mpfr:host mpc:host zstd:host"
@@ -89,22 +89,21 @@ PKG_CONFIGURE_OPTS_HOST="${GCC_COMMON_CONFIGURE_OPTS} \
                          --enable-clocale=gnu \
                          ${TARGET_ARCH_GCC_OPTS}"
 
+# ccache identifies a compiler by the mtime and size of its driver, which do
+# not change when a patch to gcc or binutils changes what cc1 or as produce, so
+# the wrappers name the compiler by the toolchain key instead
 post_makeinstall_bootstrap() {
   GCC_VERSION=$(${TOOLCHAIN}/bin/${TARGET_NAME}-gcc -dumpversion)
-  DATE="0401$(echo ${GCC_VERSION} | sed 's/\./0/g')"
   CROSS_CC=${TARGET_PREFIX}gcc-${GCC_VERSION}
 
   rm -f ${TARGET_PREFIX}gcc
 
   cat >${TARGET_PREFIX}gcc <<EOF
 #!/bin/sh
-${TOOLCHAIN}/bin/ccache ${CROSS_CC} "\$@"
+CCACHE_COMPILERCHECK="string:$(get_toolchain_key)" ${TOOLCHAIN}/bin/ccache ${CROSS_CC} "\$@"
 EOF
 
   chmod +x ${TARGET_PREFIX}gcc
-
-  # To avoid cache trashing
-  touch -c -t ${DATE} ${CROSS_CC}
 
   # install lto plugin for binutils
   mkdir -p ${TOOLCHAIN}/lib/bfd-plugins
@@ -134,33 +133,27 @@ post_makeinstall_host() {
   fi
 
   GCC_VERSION=$(${TOOLCHAIN}/bin/${TARGET_NAME}-gcc -dumpversion)
-  DATE="0501$(echo ${GCC_VERSION} | sed 's/\./0/g')"
   CROSS_CC=${TARGET_PREFIX}gcc-${GCC_VERSION}
   CROSS_CXX=${TARGET_PREFIX}g++-${GCC_VERSION}
+  local key="$(get_toolchain_key)"
 
   rm -f ${TARGET_PREFIX}gcc
 
   cat >${TARGET_PREFIX}gcc <<EOF
 #!/bin/sh
-${TOOLCHAIN}/bin/ccache ${CROSS_CC} "\$@"
+CCACHE_COMPILERCHECK="string:${key}" ${TOOLCHAIN}/bin/ccache ${CROSS_CC} "\$@"
 EOF
 
   chmod +x ${TARGET_PREFIX}gcc
-
-  # To avoid cache trashing
-  touch -c -t ${DATE} ${CROSS_CC}
 
   [ ! -f "${CROSS_CXX}" ] && mv ${TARGET_PREFIX}g++ ${CROSS_CXX}
 
   cat >${TARGET_PREFIX}g++ <<EOF
 #!/bin/sh
-${TOOLCHAIN}/bin/ccache ${CROSS_CXX} "\$@"
+CCACHE_COMPILERCHECK="string:${key}" ${TOOLCHAIN}/bin/ccache ${CROSS_CXX} "\$@"
 EOF
 
   chmod +x ${TARGET_PREFIX}g++
-
-  # To avoid cache trashing
-  touch -c -t ${DATE} ${CROSS_CXX}
 
   # install lto plugin for binutils
   mkdir -p ${TOOLCHAIN}/lib/bfd-plugins

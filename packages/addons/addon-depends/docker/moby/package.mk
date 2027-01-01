@@ -1,18 +1,19 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2022-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="moby"
-PKG_VERSION="29.4.3"
-PKG_SHA256="3dd4e709e1928ba90cf7bcd31025e13dda5517867989972b38f8fe4bd6f3dab6"
-PKG_LICENSE="ASL"
+PKG_VERSION="29.9.3"
+PKG_SHA256="cd6ce54e46ac19f5dd0b5226a9b292965ba542bc16bdf9edbbca946da8930b15"
+PKG_LICENSE="Apache-2.0"
 PKG_SITE="https://mobyproject.org/"
 PKG_URL="https://github.com/moby/moby/archive/docker-v${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain go:host nftables systemd"
 PKG_LONGDESC="Moby is an open-source project created by Docker to enable and accelerate software containerization."
 PKG_TOOLCHAIN="manual"
+PKG_NO_REFRESH_PATCHES="tools/moby/gen-patches.sh"
 
 # Git commit of the matching release https://github.com/moby/moby
-export PKG_GIT_COMMIT="56be73107b381194c27938965bca74c4e2bb475b"
+export PKG_GIT_COMMIT="70efc0e31da3a115fc87574d1b786fa2b867c346"
 
 PKG_MOBY_BUILDTAGS="daemon \
                     autogen \

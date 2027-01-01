@@ -2,7 +2,7 @@
 
 # base ffmpeg version
 FFMPEG_REPO="git://source.ffmpeg.org/ffmpeg.git"
-FFMPEG_VERSION="8.1"
+FFMPEG_VERSION="9.0.2"
 
 ALL_FEATURE_SETS="v4l2-drmprime v4l2-request libreelec rpi vf-deinterlace-v4l2m2m postproc"
 
@@ -42,7 +42,7 @@ create_patch() {
       ;;
     rpi)
       REPO="https://github.com/jc-kynesim/rpi-ffmpeg"
-      REFSPEC="dev/8.1/rpi_import_1"
+      REFSPEC="test/9.0.2/main"
       PATCH_CREATE_DIFF="yes"
       ;;
     postproc)
@@ -60,7 +60,7 @@ create_patch() {
   BASE_REV=$(git rev-parse FETCH_HEAD)
 
   PATCH_DIR="packages/multimedia/ffmpeg/patches/${FEATURE_SET}"
-  PATCH_FILE="${PATCH_DIR}/ffmpeg-001-${FEATURE_SET}.patch"
+  PATCH_FILE="${PATCH_DIR}/0001-${FEATURE_SET}.patch"
   mkdir -p "${LE_ROOT}/${PATCH_DIR}"
 
   git fetch "${REPO}" "${REFSPEC}"

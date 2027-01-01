@@ -2,9 +2,9 @@
 # Copyright (C) 2023-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="libcap-ng"
-PKG_VERSION="0.9.3"
-PKG_SHA256="fe11ebbb55904763b3532f19069f13ec319042634620180a03bd4653d301563e"
-PKG_LICENSE="LGPLv2.1"
+PKG_VERSION="0.9.6"
+PKG_SHA256="399040138e0ca62fa2bcabd63da9af4431a246ef7a654561a0ca3cb00010a539"
+PKG_LICENSE="LGPL-2.1-or-later"
 PKG_SITE="https://github.com/stevegrubb/libcap-ng"
 PKG_URL="https://github.com/stevegrubb/libcap-ng/archive/v${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain"

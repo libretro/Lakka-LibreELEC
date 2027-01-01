@@ -3,13 +3,13 @@
 # Copyright (C) 2018-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="libxml2"
-PKG_VERSION="2.15.3"
-PKG_SHA256="635685ed77c202daf4d20e1427f70ba75c15b8ed8093afec581c8a8022763202"
+PKG_VERSION="2.15.4"
+PKG_SHA256="f3aed052def90ba322591841ebcc289a56edf925fb45c7ffa13307bacbbe01c5"
 PKG_LICENSE="MIT"
 PKG_SITE="http://xmlsoft.org"
 PKG_URL="https://gitlab.gnome.org/GNOME/${PKG_NAME}/-/archive/v${PKG_VERSION}/${PKG_NAME}-v${PKG_VERSION}.tar.bz2"
-PKG_DEPENDS_HOST="zlib:host ninja:host Python3:host"
-PKG_DEPENDS_TARGET="toolchain zlib"
+PKG_DEPENDS_HOST="ninja:host Python3:host"
+PKG_DEPENDS_TARGET="toolchain"
 PKG_LONGDESC="The libxml package contains an XML library, which allows you to manipulate XML files."
 PKG_TOOLCHAIN="cmake"
 

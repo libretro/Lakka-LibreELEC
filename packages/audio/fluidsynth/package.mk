@@ -3,9 +3,9 @@
 # Copyright (C) 2019-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="fluidsynth"
-PKG_VERSION="2.5.4"
-PKG_SHA256="72f5720328fe44e2e5c67813885f0a6b4b004d048bd2eeeb0c0064074ebff530"
-PKG_LICENSE="GPL"
+PKG_VERSION="2.6.2"
+PKG_SHA256="ca376b42a3c1b186a4c8c248931789a455ac94a89b777394969d678010c2f91f"
+PKG_LICENSE="LGPL-2.1-or-later"
 PKG_SITE="http://fluidsynth.org/"
 PKG_URL="https://github.com/FluidSynth/fluidsynth/archive/v${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain glib libsndfile gcem"

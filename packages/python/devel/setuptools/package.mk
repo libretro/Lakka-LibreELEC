@@ -3,9 +3,9 @@
 # Copyright (C) 2018-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="setuptools"
-PKG_VERSION="82.0.1"
-PKG_SHA256="7d872682c5d01cfde07da7bccc7b65469d3dca203318515ada1de5eda35efbf9"
-PKG_LICENSE="OSS"
+PKG_VERSION="84.2.1"
+PKG_SHA256="3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc"
+PKG_LICENSE="MIT"
 PKG_SITE="https://pypi.org/project/setuptools"
 PKG_URL="https://files.pythonhosted.org/packages/source/${PKG_NAME:0:1}/${PKG_NAME}/${PKG_NAME,,}-${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_HOST="pybuild:host"

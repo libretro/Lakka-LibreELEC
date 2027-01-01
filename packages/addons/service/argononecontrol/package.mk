@@ -1,9 +1,9 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2025-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="argononecontrol"
-PKG_VERSION="1.2.2"
-PKG_SHA256="52a0defb88bd4926b1279b520bbd737f832d5a8f72e3895bd1375e61bc7adbce"
+PKG_VERSION="1.2.4"
+PKG_SHA256="3990181b207b797850512e492c2f85dfcb42fc18e665945e6ab1710752dcc4d8"
 PKG_REV="0"
 PKG_ARCH="aarch64"
 PKG_MAINTAINER="HungerHa"

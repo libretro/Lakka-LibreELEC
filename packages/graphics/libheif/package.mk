@@ -1,10 +1,10 @@
-# SPDX-License-Identifier: GPL-2.0
+# SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2019-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="libheif"
-PKG_VERSION="1.21.2"
-PKG_SHA256="75f530b7154bc93e7ecf846edfc0416bf5f490612de8c45983c36385aa742b42"
-PKG_LICENSE="LGPLv3"
+PKG_VERSION="1.23.7"
+PKG_SHA256="f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475"
+PKG_LICENSE="LGPL-3.0-or-later"
 PKG_SITE="https://www.libde265.org"
 PKG_URL="https://github.com/strukturag/libheif/releases/download/v${PKG_VERSION}/libheif-${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain libde265 libjpeg-turbo libpng"
