@@ -31,7 +31,7 @@ UPDATE_DIR="$UPDATE_ROOT"
 
 UPDATE_KERNEL="KERNEL"
 UPDATE_SYSTEM="SYSTEM"
-IMAGE_KERNEL="@KERNEL_NAME@"
+IMAGE_KERNEL="KERNEL"
 IMAGE_SYSTEM="SYSTEM"
 
 BOOT_STEP="start"
@@ -48,11 +48,11 @@ LIVE="no"
 
 BREAK_TRIPPED="no"
 
-BIGFONT="1080"
-
 # Get a serial number if present (eg. RPi) otherwise use MAC address from eth0
 MACHINE_UID="$(awk '/^Serial/{s='0000000' $3; print substr(s, length(s) - 7)}' /proc/cpuinfo)"
 [ -z "$MACHINE_UID" ] && MACHINE_UID="$(cat /sys/class/net/eth0/address 2>/dev/null | tr -d :)"
+
+FLASH_RW="/run/flash_rw"
 
 # common functions
 . /functions
@@ -347,10 +347,18 @@ update_partition() {
   fi
 }
 
+flash_w() {
+  if /usr/bin/busybox mountpoint -q "$FLASH_RW" 2>/dev/null; then
+    echo "$FLASH_RW"
+  else
+    echo /flash
+  fi
+}
+
 update_bootloader() {
   local result
 
-  export BOOT_ROOT="/flash"
+  export BOOT_ROOT="$(flash_w)"      # was /flash; bootloader update.sh writes here
   export SYSTEM_ROOT="/update"
 
   if [ -f $SYSTEM_ROOT/usr/share/bootloader/update.sh ]; then
@@ -359,18 +367,6 @@ update_bootloader() {
       sync
       StopProgress "done"
     [ -n "${result}" ] && echo "${result}"
-  fi
-}
-
-set_consolefont() {
-  local vres
-
-  progress "Set console font"
-  if [ -e /dev/fb0 ]; then
-    vres="$(fbset 2>/dev/null | awk '/geometry/ { print $3 }')"
-    if [ $vres -gt "$BIGFONT" ]; then
-      setfont -C /dev/tty0 ter-v32b.psf
-    fi
   fi
 }
 
@@ -440,12 +436,20 @@ do_reboot() {
   sync
 
   # unmount filesystems
-  if /usr/bin/busybox mountpoint -q /flash ; then
-    /usr/bin/busybox umount /flash
-  fi
 
   if /usr/bin/busybox mountpoint -q /storage ; then
     /usr/bin/busybox umount /storage
+  fi
+  if [ "$UPFS_STORAGE" = "yes" ]; then
+    if /usr/bin/busybox mountpoint -q /run/upfs_storage ; then
+      /usr/bin/busybox umount /run/upfs_storage
+    fi
+    if /usr/bin/busybox mountpoint -q /run/upfs_storage_p ; then
+      /usr/bin/busybox umount /run/upfs_storage_p
+    fi
+  fi
+  if /usr/bin/busybox mountpoint -q /flash ; then 
+    /usr/bin/busybox umount /flash 
   fi
 
   usleep 2000000
@@ -468,7 +472,7 @@ force_fsck() {
     if [ $(( $FSCK_RET & 8 )) -eq 8 ]; then
       # fubar
       echo "Forced fsck failed. Your system is broken beyond repair"
-      echo "Please re-install @DISTRONAME@"
+      echo "Please re-install Lakka"
       echo ""
       echo "Press enter to shutdown now"
       echo ""
@@ -557,7 +561,14 @@ mount_flash() {
   if [ ! "$FAT32_BOOT" = "yes" ]; then
     mount_part "$boot" "/flash" "ro,noatime"
   else
-    mount_part "$boot" "/flash" "rw,noatime,umask=0000"
+    # RW mount at a private spot FIRST: this sets the shared vfat superblock RW.
+    /usr/bin/busybox mkdir -p "$FLASH_RW"
+    mount_part "$boot" "$FLASH_RW" "rw,noatime,umask=0000,shortname=winnt"
+    # Expose /flash as a READ-ONLY VIEW of the same device (per-mount MNT_RDONLY,
+    # superblock stays RW). The squashfs loops from here; /flash never carries
+    # our dirty writes, so an unclean unmount at shutdown can't corrupt the FAT.
+    /usr/bin/busybox mount --bind "$FLASH_RW" /flash
+    /usr/bin/busybox mount -o remount,ro,bind /flash
   fi
 
   if [ -f /flash/post-flash.sh ]; then
@@ -567,15 +578,13 @@ mount_flash() {
 
 cleanup_flash() {
   progress "Cleaning up flash (if required)"
-
-  if [ -f /flash/pieeprom.bin -o -f /flash/pieeprom.upd -o -f /flash/vl805.bin ]; then
-    mount -o remount,rw /flash
-
-    rm -f /flash/pieeprom.bin /flash/pieeprom.upd /flash/pieeprom.sig
-    rm -f /flash/vl805.bin /flash/vl805.sig
-    rm -f /flash/recovery.bin /flash/recovery.[0-9][0-9][0-9] /flash/RECOVERY.[0-9][0-9][0-9]
-
-    mount -o remount,ro /flash
+  fw="$(flash_w)"
+  if [ -f $fw/pieeprom.bin -o -f $fw/pieeprom.upd -o -f $fw/vl805.bin ]; then
+    [ "$fw" = "/flash" ] && mount -o remount,rw /flash
+    rm -f $fw/pieeprom.bin $fw/pieeprom.upd $fw/pieeprom.sig
+    rm -f $fw/vl805.bin $fw/vl805.sig
+    rm -f $fw/recovery.bin $fw/recovery.[0-9][0-9][0-9] $fw/RECOVERY.[0-9][0-9][0-9]
+    [ "$fw" = "/flash" ] && mount -o remount,ro /flash
   fi
 }
 
@@ -583,7 +592,6 @@ mount_storage() {
   progress "Mounting storage"
 
   if [ "$LIVE" = "yes" ]; then
-    # mount tmpfs and exit early. disk=xx is not allowed in live mode
     mount -t tmpfs none /storage
     return
   fi
@@ -592,17 +600,46 @@ mount_storage() {
 
   if [ "$FAT32_BOOT" = "yes" ]; then
     DISTRO=${IMAGE_SYSTEM%'/'*}
-    mkdir -p /flash/$DISTRO/storage
-    mount --bind /flash/$DISTRO/storage /storage
+
+    # Writable, pure-vfat path (the RW view). Fall back to /flash only if the RW
+    # mount is somehow absent (keeps old behaviour rather than failing to boot).
+    FLASH_DATA="$FLASH_RW/$DISTRO"
+    /usr/bin/busybox mountpoint -q "$FLASH_RW" || FLASH_DATA="/flash/$DISTRO"
+
+    mkdir -p "$FLASH_DATA/storage"
+    UPFS_STORAGE_PATH="/run/upfs_storage"
+    if [ ! -d $UPFS_STORAGE_PATH -a "$UPFS_STORAGE" = "yes" -a ! "$UPFS_STORAGE_PATH" = "/storage" ]; then
+      mkdir -p $UPFS_STORAGE_PATH
+    fi
+
+    if [ "$UPFS_STORAGE" = "yes" -a "$UPFS_PERMISSIONS_IN_STORE" = "yes" ]; then
+      /usr/sbin/mount.upfsps "$FLASH_DATA/storage" $UPFS_STORAGE_PATH
+      if [ ! -f $UPFS_STORAGE_PATH/.upfs_store_created ]; then
+        /usr/bin/busybox chown -R 0:0 $UPFS_STORAGE_PATH
+        echo "" > $UPFS_STORAGE_PATH/.upfs_store_created
+      fi
+    elif [ "$UPFS_STORAGE" = "yes" ]; then
+      mkdir -p "$UPFS_STORAGE_PATH"_p
+      if [ ! -f "$FLASH_DATA/storage_p.img" ]; then
+        dd if=/dev/zero of="$FLASH_DATA/storage_p.img" bs=1M count=30
+        mkfs.ext4 -i 1024 "$FLASH_DATA/storage_p.img"
+        CREATE_PERMISSIONS=1
+      fi
+      /usr/bin/busybox mount -o loop "$FLASH_DATA/storage_p.img" /run/upfs_storage_p
+      /usr/sbin/mount.upfs "$UPFS_STORAGE_PATH"_p:"$FLASH_DATA/storage" $UPFS_STORAGE_PATH
+      if [ "$CREATE_PERMISSIONS" = "1" ]; then
+        /usr/bin/busybox chown -R 0:0 $UPFS_STORAGE_PATH
+      fi
+      /usr/bin/busybox mount --bind $UPFS_STORAGE_PATH /storage
+    else
+      /usr/bin/busybox mount --bind "$FLASH_DATA/storage" /storage
+    fi
   elif [ -n "$disk" ]; then
     if [ -n "$OVERLAY" ]; then
       OVERLAY_DIR=$(cat /sys/class/net/eth0/address | tr -d :)
-
       mount_part "$disk" "/storage" "rw,noatime"
       mkdir -p /storage/$OVERLAY_DIR
       umount /storage
-
-      # split $disk into $target,$options so we can append $OVERLAY_DIR
       options="${disk#*,}"
       target="${disk%%,*}"
       if [ "$options" = "$disk" ]; then
@@ -611,47 +648,45 @@ mount_storage() {
         disk="$target/$OVERLAY_DIR,$options"
       fi
     fi
-
     if [ -f /flash/mount-storage.sh ]; then
       . /flash/mount-storage.sh
     else
       mount_part "$disk" "/storage" "rw,noatime"
     fi
   else
-    # /storage should always be writable
     mount -t tmpfs none /storage
   fi
 }
 
 # Make last bootloader label (installer, live, run etc.) as the new default
+
 update_bootmenu() {
-  local crnt_default
+  local crnt_default fw
+  fw="$(flash_w)"
 
-  if [ -n "$SYSLINUX_DEFAULT" -a -f /flash/syslinux.cfg ]; then
-    if grep -q "^LABEL $SYSLINUX_DEFAULT\$" /flash/syslinux.cfg; then
-      crnt_default="$(awk '/^DEFAULT/ {print $2}' /flash/syslinux.cfg)"
+  if [ -n "$SYSLINUX_DEFAULT" -a -f $fw/syslinux.cfg ]; then
+    if grep -q "^LABEL $SYSLINUX_DEFAULT\$" $fw/syslinux.cfg; then
+      crnt_default="$(awk '/^DEFAULT/ {print $2}' $fw/syslinux.cfg)"
       if [ ! "$crnt_default" = "$SYSLINUX_DEFAULT" ]; then
-        progress "Updating /flash/syslinux.cfg [$crnt_default -> $SYSLINUX_DEFAULT]"
-
-        mount -o remount,rw /flash
-        sed -e "s/^SAY Wait for .* mode/SAY Wait for ${SYSLINUX_DEFAULT} mode/" -i /flash/syslinux.cfg
-        sed -e "s/^DEFAULT .*/DEFAULT $SYSLINUX_DEFAULT/" -i /flash/syslinux.cfg
-        rm -f /flash/EFI/BOOT/syslinux.cfg
-        mount -o remount,ro /flash
+        progress "Updating $fw/syslinux.cfg [$crnt_default -> $SYSLINUX_DEFAULT]"
+        [ "$fw" = "/flash" ] && mount -o remount,rw /flash
+        sed -e "s/^SAY Wait for .* mode/SAY Wait for ${SYSLINUX_DEFAULT} mode/" -i $fw/syslinux.cfg
+        sed -e "s/^DEFAULT .*/DEFAULT $SYSLINUX_DEFAULT/" -i $fw/syslinux.cfg
+        rm -f $fw/EFI/BOOT/syslinux.cfg
+        [ "$fw" = "/flash" ] && mount -o remount,ro /flash
       fi
     fi
   fi
 
-  if [ -n "$GRUB_DEFAULT" -a -f /flash/EFI/BOOT/grub.cfg ]; then
-    if grep -q "^menuentry \"$GRUB_DEFAULT\"" /flash/EFI/BOOT/grub.cfg; then
-      crnt_default="$(awk '/^set default/ {print substr($2,9,19)}' /flash/EFI/BOOT/grub.cfg)"
+  if [ -n "$GRUB_DEFAULT" -a -f $fw/EFI/BOOT/grub.cfg ]; then
+    if grep -q "^menuentry \"$GRUB_DEFAULT\"" $fw/EFI/BOOT/grub.cfg; then
+      crnt_default="$(awk '/^set default/ {print substr($2,9,19)}' $fw/EFI/BOOT/grub.cfg)"
       if [ ! "$crnt_default" = "\"$GRUB_DEFAULT\"" ]; then
-        progress "Updating /flash/EFI/BOOT/grub.cfg [$crnt_default -> \"$GRUB_DEFAULT\"]"
-
-        mount -o remount,rw /flash
-        sed -e "s/^set default=.*/set default=\"$GRUB_DEFAULT\"/" -i /flash/EFI/BOOT/grub.cfg
-        rm -f /flash/grub.cfg
-        mount -o remount,ro /flash
+        progress "Updating $fw/EFI/BOOT/grub.cfg [$crnt_default -> \"$GRUB_DEFAULT\"]"
+        [ "$fw" = "/flash" ] && mount -o remount,rw /flash
+        sed -e "s/^set default=.*/set default=\"$GRUB_DEFAULT\"/" -i $fw/EFI/BOOT/grub.cfg
+        rm -f $fw/grub.cfg
+        [ "$fw" = "/flash" ] && mount -o remount,ro /flash
       fi
     fi
   fi
@@ -735,7 +770,7 @@ check_update() {
 
   echo "UPDATE IN PROGRESS"
   echo ""
-  echo "Please do not reboot or turn off your @DISTRONAME@ device!"
+  echo "Please do not reboot or turn off your Lakka device!"
   echo ""
 
   if [ -f "$UPDATE_TAR" ]; then
@@ -828,7 +863,7 @@ check_update() {
     # don't make temporary files but instead copy
     # directly from mountpoint to /flash
     UPDATE_DIR=$UPDATE_ROOT/.tmp/mnt
-    UPDATE_KERNEL="@KERNEL_NAME@"
+    UPDATE_KERNEL="KERNEL"
   else
     UPDATE_FILENAME="$UPDATE_DIR/$UPDATE_SYSTEM"
   fi
@@ -956,10 +991,10 @@ check_update() {
   if [ -b "/$IMAGE_KERNEL" ]; then
     update_partition "Kernel" "$UPDATE_KERNEL" "/$IMAGE_KERNEL"
   else
-    update_file "Kernel" "$UPDATE_KERNEL" "/flash/$IMAGE_KERNEL"
+    update_file "Kernel" "$UPDATE_KERNEL" "$(flash_w)/$IMAGE_KERNEL"
   fi
   umount /sysroot
-  update_file "System" "$UPDATE_SYSTEM" "/flash/$IMAGE_SYSTEM"
+  update_file "System" "$UPDATE_SYSTEM" "$(flash_w)/$IMAGE_SYSTEM"
   update_bootloader
   do_cleanup
   do_reboot
@@ -969,7 +1004,12 @@ prepare_sysroot() {
   progress "Preparing system"
 
   mount --move /flash /sysroot/flash
-  mount --move /storage /sysroot/storage
+  if [ ! "$UPFS_STORAGE" = "yes" ]; then
+    mount --move /storage /sysroot/storage
+  else
+    #properly mount via chroot before switch_root
+    umount /storage
+  fi
 
   if [ ! "$FAT32_BOOT" = "yes" ]; then
     if [ ! -d "/sysroot/usr/lib/kernel-overlays/base/lib/modules/$(uname -r)/" -a -f "/sysroot/usr/lib/systemd/systemd" ]; then
@@ -988,7 +1028,9 @@ prepare_sysroot() {
 # Do init tasks to bring up system
 
 # hide kernel log messages on console
-echo '1 4 1 7' > /proc/sys/kernel/printk
+if [ ! "$SPLASH" = "no" ] ;then
+  echo '1 4 1 7' > /proc/sys/kernel/printk
+fi
 
 # run platform_init script if exists
 if [ -f "./platform_init" ]; then
@@ -1082,14 +1124,24 @@ for arg in $(cat /proc/cmdline); do
     break=*)
       BREAK="${arg#*=}"
       ;;
-    bigfont=*)
-      BIGFONT="${arg#*=}"
-      ;;
     ip=*)
       KERNEL_IPCONFIG="yes"
       ;;
     fat32-boot)
       FAT32_BOOT="yes"
+      ;;
+    upfs-storage)
+      UPFS_STORAGE="yes"
+      ;;
+    upfsps-storage)
+      UPFS_STORAGE="yes"
+      UPFS_PERMISSIONS_IN_STORE="yes"
+      ;;
+     device-has-user)
+      DEVICE_HAS_USER="yes"
+      ;;
+    debug-initramfs)
+      INITRAMFS_DEBUG="yes"
       ;;
   esac
 done
@@ -1113,7 +1165,6 @@ debug_msg "Unique identifier for this client: ${MACHINE_UID:-NOT AVAILABLE}"
 
 # main boot sequence
 for BOOT_STEP in \
-    set_consolefont \
     check_disks \
     mount_flash \
     cleanup_flash \
@@ -1153,6 +1204,12 @@ done
 # setup kernel overlays
 /usr/bin/busybox chroot /sysroot /usr/sbin/kernel-overlays-setup
 
+#Deal with user permissions
+
+if [ "$UPFS_STORAGE" = "yes" -a "$DEVICE_HAS_USER" = "yes" ]; then
+  /usr/bin/busybox chroot /sysroot /usr/bin/bindfs --map=0/1000:@0/@1000 /run/upfs_storage /storage
+fi
+
 # tell OE settings addon to disable updates
 if [ "$UPDATE_DISABLED" = "yes" ]; then
   echo "" > /sysroot/dev/.update_disabled
@@ -1172,6 +1229,9 @@ if [ "$STORAGE_NETBOOT" = "yes" ]; then
 fi
 
 # switch to new sysroot and start real init
+if [ "$INITRAMFS_DEBUG" = "yes" ]; then
+   /usr/bin/busybox sh
+fi
 exec /usr/bin/busybox switch_root /sysroot /usr/lib/systemd/systemd $INIT_ARGS
 
 error "switch_root" "Error in initramfs. Could not switch to new root"

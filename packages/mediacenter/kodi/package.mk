@@ -55,6 +55,10 @@ configure_package() {
 
   PKG_DEPENDS_TARGET+=" dbus"
 
+  if [ "${PROJECT}" = "L4T" ]; then
+    PKG_DEPENDS_TARGET+=" upower"
+  fi
+
   if [ "${DISPLAYSERVER}" = "x11" ]; then
     PKG_DEPENDS_TARGET+=" libX11 libXext libdrm libXrandr"
     KODI_PLATFORM="-DCORE_PLATFORM_NAME=x11 \
@@ -125,7 +129,7 @@ configure_package() {
     KODI_PIPEWIRE="-DENABLE_PIPEWIRE=OFF"
   fi
 
-  if [ "${CEC_SUPPORT}" = yes ]; then
+  if [ "${CEC_SUPPORT}" = "yes" -o "${CEC_FRAMEWORK_SUPPORT}" = "yes" ]; then
     PKG_DEPENDS_TARGET+=" libcec"
     KODI_CEC="-DENABLE_CEC=ON"
   else

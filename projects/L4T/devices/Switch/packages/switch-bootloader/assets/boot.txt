@@ -1,10 +1,10 @@
 # Set defaults env variables if they do not exist.
 setenv boot_dir @DISTRO_PATH@
 test -n ${id}                            || setenv id @DISTRO_ID@ 
-test -n ${fbconsole}                     || setenv fbconsole 9
+test -n ${fbconsole}                     || setenv fbconsole 0
+test -n ${debug_fbconsole}               || setenv debug_fbconsole 0
 test -n ${uart_port}                     || setenv uart_port 0
 test -n ${earlycon}                      || setenv earlycon 0
-test -n ${r2p_action}                    || setenv r2p_action self
 test -n ${autoboot}                      || setenv autoboot 0
 test -n ${autoboot_list}                 || setenv autoboot_list 0
 test -n ${als_enable}                    || setenv als_enable 1
@@ -19,6 +19,11 @@ test -n ${performance_mode}              || setenv performance_mode 0
 test -n ${dock_freq_switch_enabled}      || setenv dock_freq_switch_enabled 0
 test -n ${touch_skip_tuning}             || setenv touch_skip_tuning 0
 test -n ${wifi_disable_vht80}            || setenv wifi_disable_vht80 0
+test -n ${enable_ipv6}                   || setenv enable_ipv6 0
+test -n ${enable_upfs}                   || setenv enable_upfs 0
+
+#Always reboot to self
+setenv r2p_action self
 
 # Built-in IMU.
 test -n ${acc_cal_off_x}        || setenv acc_cal_off_x 0x0
@@ -155,11 +160,12 @@ elif test ${uart_port} = 3; then
 		setenv bootargs_extra ${bootargs_extra} ${uartc_early}
 		fdt set /serial@70006200 reset-names noreset
 	fi
-fi
 
 # Add additional bootargs for Serial USB.
-if test ${uart_port} = 4; then
+elif test ${uart_port} = 4; then
 	setenv bootargs_extra ${usblg} ${bootargs_extra}; echoe USB Serial logging enabled
+else
+        setenv bootargs_extra ${bootargs_extra} fbcon=rotate:3
 fi
 
 # Disable Joycon Rails.
@@ -358,9 +364,24 @@ fi
 # Set default wifi mac. initramfs will/can change it.
 if test -n ${device_wifi_mac}; then fdt set /chosen nvidia,wifi-mac ${device_wifi_mac}; fi
 
+if test ${enable_ipv6} = 0; then
+        setenv bootargs_extra ${bootargs_extra} ipv6.disable=1
+fi
+
+if test ${enable_upfs} = 1; then
+         setenv bootargs_extra ${bootargs_extra} upfs-storage
+elif test ${enable_upfs} = 2; then
+         setenv bootargs_extra ${bootargs_extra} upfsps-storage
+fi
+
+if test ${debug_fbconsole} = 1; then
+        setenv bootargs_extra ${bootargs_extra} nosplash
+else
+        setenv bootargs_extra ${bootargs_extra} systemd.show_status=no quiet
+fi
 
 # Set kernel cmdline.
-setenv bootargs ${bootargs_extra} "boot=/dev/mmcblk0p1 BOOT_IMAGE=@DISTRO_PATH@/KERNEL SYSTEM_IMAGE=@DISTRO_PATH@/SYSTEM nofsck fat32-boot \
+setenv bootargs ${bootargs_extra} "boot=/dev/mmcblk0p1 BOOT_IMAGE=@DISTRO_PATH@/KERNEL SYSTEM_IMAGE=@DISTRO_PATH@/SYSTEM nofsck device-has-user fat32-boot \
  dock_freq_switch_enabled=${dock_freq_switch_enabled} performance_mode=${performance_mode} \
  firmware_class.path=/usr/lib/firmware access=m2 \
  pmc_r2p.enabled=1 pmc_r2p.action=${r2p_action} \

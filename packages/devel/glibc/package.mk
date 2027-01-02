@@ -38,7 +38,10 @@ PKG_CONFIGURE_OPTS_TARGET="BASH_SHELL=/bin/sh \
                            --disable-nscd \
                            --disable-timezone-tools"
 
-if [ "${PROJECT}" = "Ayn" ]; then
+if [ "${PROJECT}" = "L4T" ]; then
+  PKG_CONFIGURE_OPTS_TARGET="${PKG_CONFIGURE_OPTS_TARGET//--enable-kernel=6.18.0/--enable-kernel=3.0.0/}"
+  PKG_CONFIGURE_OPTS_TARGET+=" --disable-mathvec"
+elif [ "${PROJECT}" = "Ayn" ]; then
   PKG_CONFIGURE_OPTS_TARGET="${PKG_CONFIGURE_OPTS_TARGET//--enable-kernel=6.18.0/--enable-kernel=5.19.0/}"
 elif [ "${PROJECT}" = "RPi" ]; then
   if [ "${DEVICE}" = "RPi3-Composite" -o "${DEVICE}" = "RPi4-Composite" ]; then
