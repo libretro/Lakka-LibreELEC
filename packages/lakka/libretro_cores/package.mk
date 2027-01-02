@@ -251,6 +251,7 @@ elif [ "${PROJECT}" = "L4T" ]; then
                             melondsds \
                             np2kai \
                             panda3ds \
+                            pcee2 \
                             stella"
 
 elif [ "${PROJECT}" = "NXP" ]; then
