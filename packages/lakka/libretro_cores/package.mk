@@ -14,6 +14,7 @@ LIBRETRO_CORES="\
                 anarch \
                 applewin \
                 ardens \
+                armsx2 \
                 atari800 \
                 azahar \
                 b2 \
@@ -111,6 +112,7 @@ LIBRETRO_CORES="\
                 mesen_s \
                 mgba \
                 mgba_fork \
+                minivmac \
                 mojozork \
                 mrboom \
                 mu \
@@ -139,7 +141,7 @@ LIBRETRO_CORES="\
                 puae \
                 puae2021 \
                 px68k \
-                pzretro \
+                puzzlescript \
                 quasi88 \
                 quicknes \
                 race \
@@ -237,10 +239,12 @@ elif [ "${PROJECT}" = "Generic" ]; then
 
 elif [ "${PROJECT}" = "L4T" ]; then
   EXCLUDE_LIBRETRO_CORES+=" amiberry \
+                            armsx2 \
                             azahar \
                             citra \
                             dolphin \
                             lr_moonlight \
+                            lrps2 \
                             mame \
                             melondsds \
                             np2kai \
@@ -337,6 +341,16 @@ if [ "${TARGET_ARCH}" = "arm" -o "${TARGET_ARCH}" = "i386" ]; then
                             holani"
 fi
 
+# lrps2 on aarch64 needs Vulkan
+if [ "${ARCH}" = "aarch64" ]; then
+    if [ "${VULKAN_SUPPORT}" != "yes" ]; then
+        EXCLUDE_LIBRETRO_CORES+=" lrps2 armsx2"
+    fi
+else
+    # armsx2 is ARM64-only and cannot run on other architectures
+    EXCLUDE_LIBRETRO_CORES+=" armsx2"
+fi
+
 # exclude some cores at build time via env EXCLUDE_LIBRETRO_CORES="core1 core2"
 # passed to make and cores added to the env above
 if [ -n "${EXCLUDE_LIBRETRO_CORES}" ]; then
@@ -344,11 +358,6 @@ if [ -n "${EXCLUDE_LIBRETRO_CORES}" ]; then
     LIBRETRO_CORES="${LIBRETRO_CORES// ${core} /}"
   done
 fi
-
-# temporary disabled due to build error
-for core in np2kai ; do
-  LIBRETRO_CORES="${LIBRETRO_CORES// ${core} /}"
-done
 
 # finally set package dependencies
 PKG_DEPENDS_TARGET="${LIBRETRO_CORES}"
